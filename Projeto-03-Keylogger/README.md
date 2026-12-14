@@ -23,6 +23,7 @@ Esta versão foi desenhada para contornar o isolamento gráfico de ambientes mod
 # 1. Instalar dependências (dentro do venv)
 pip install evdev
 
-# 2. Executar (Requer SUDO para acesso ao hardware)
-sudo python3 keylogger_linux.py
+# 2. Executar (Requer SUDO para acesso ao hardware; use o python do venv)
+sudo ./myenv/bin/python keylogger_linux.py
+```
 

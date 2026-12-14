@@ -1,4 +1,8 @@
 venv/
-keylog.txt
+.venv/
+myenv/
 __pycache__/
+keylog.txt
+keylog_linux.txt
 keylog_windows.txt
+*.log
