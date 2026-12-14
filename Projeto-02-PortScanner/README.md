@@ -21,3 +21,4 @@ cd Projetos-Seguranca/Projeto-02-PortScanner
 
 # 2. Executar o script
 python3 scanner.py
+```

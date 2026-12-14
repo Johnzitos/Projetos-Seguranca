@@ -1,3 +1,5 @@
+import argparse
+import getpass
 import math
 import re
 
@@ -35,6 +37,9 @@ def auditar_senha(senha):
 
     if POLITICA_EMPRESA["requer_maiuscula"] and not re.search(r'[A-Z]', senha):
         falhas.append("[MÉDIO] Falta letra maiúscula. Necessário para expandir o espaço de busca.")
+
+    if POLITICA_EMPRESA["requer_minuscula"] and not re.search(r'[a-z]', senha):
+        falhas.append("[MÉDIO] Falta letra minúscula. Necessário para manter diversidade de caracteres.")
         
     if POLITICA_EMPRESA["requer_numero"] and not re.search(r'[0-9]', senha):
         falhas.append("[MÉDIO] Falta número. Senhas apenas alfabéticas são vulneráveis a ataques de dicionário simples.")
@@ -47,8 +52,8 @@ def auditar_senha(senha):
 
     entropia = calcular_entropia(senha)
     
-    print(f"\n=== RELATÓRIO DE AUDITORIA DE SENHA ===")
-    print(f"Senha analisada: {senha}")
+    print("\n=== RELATÓRIO DE AUDITORIA DE SENHA ===")
+    print(f"Senha analisada: {'*' * len(senha)} ({len(senha)} caracteres)")
     print(f"Entropia Técnica: {entropia:.2f} bits")
     print("-" * 40)
 
@@ -61,11 +66,21 @@ def auditar_senha(senha):
             print(f"  - {falha}")
         print("\nRecomendação: Ajuste a senha para atender aos requisitos de conformidade.")
 
+    return len(falhas) == 0, falhas, entropia
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Auditor de Política de Senhas (Compliance Check)")
+    parser.add_argument("--mostrar-entrada", action="store_true", help="Exibe a senha digitada no terminal (usa input() em vez de getpass)")
+    args = parser.parse_args()
+
     print("=== Auditor de Política de Senhas (Compliance Check) ===")
     print(f"Simulando política: Min {POLITICA_EMPRESA['tamanho_minimo']} chars, Complexidade Ativa.")
-    
+
     while True:
-        senha_input = input("\nInsira a senha para auditoria (ou 'q' para sair): ")
-        if senha_input == 'q': break
+        if args.mostrar_entrada:
+            senha_input = input("\nInsira a senha para auditoria (ou 'q' para sair): ")
+        else:
+            senha_input = getpass.getpass("\nInsira a senha para auditoria (ou 'q' para sair): ")
+        if senha_input == 'q':
+            break
         auditar_senha(senha_input)

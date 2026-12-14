@@ -1,2 +1,5 @@
 venv/
+.venv/
 __pycache__/
+scan_report_*.html
+*.log

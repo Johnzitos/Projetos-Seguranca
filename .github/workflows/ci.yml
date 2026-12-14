@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  bash-checks:
+    name: Bash (Sintaxe e ShellCheck)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Instalar ShellCheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: Verificar sintaxe Bash (bash -n)
+        run: bash -n sec-suite.sh lib/common.sh
+
+      - name: Executar ShellCheck (shellcheck -x)
+        run: shellcheck -x sec-suite.sh lib/common.sh
+
+  python-checks:
+    name: Python (Sintaxe e Ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar Ruff
+        run: pip install ruff
+
+      - name: Verificar sintaxe Python (py_compile)
+        run: |
+          find . -maxdepth 3 -type f -name '*.py' -not -path './.git/*' -print0 | xargs -0 python3 -m py_compile
+
+      - name: Executar Ruff (erros de sintaxe e bugs críticos)
+        run: ruff check --select E9,F63,F7,F82 .

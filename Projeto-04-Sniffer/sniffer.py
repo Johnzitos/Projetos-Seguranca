@@ -1,5 +1,6 @@
 import argparse
 import logging
+import os
 import sys
 from typing import Optional
 from scapy.all import sniff, Packet
@@ -9,14 +10,17 @@ from scapy.layers.dns import DNSQR
 from scapy.layers.tls.handshake import TLSClientHello
 from scapy.packet import Raw
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(message)s",
-    handlers=[
-        logging.FileHandler("network_audit.log"),
-        logging.StreamHandler(sys.stdout)
-    ]
-)
+
+def configurar_logging(log_file: str):
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(message)s",
+        handlers=[
+            logging.FileHandler(log_file),
+            logging.StreamHandler(sys.stdout),
+        ],
+        force=True,
+    )
 
 class NetworkAnalyzer:
     def __init__(self, interface: str):
@@ -56,7 +60,7 @@ class NetworkAnalyzer:
             keywords = ["login", "user", "pass", "token", "auth"]
             
             if any(key in payload.lower() for key in keywords):
-                logging.warning(f"[ALERTA CREDENCIAL] Payload Suspeito: {payload[:100]}...")
+                logging.warning("[ALERTA CREDENCIAL] Payload HTTP suspeito detectado (conteúdo omitido por segurança).")
 
     def _analyze_tls(self, packet: Packet):
         if not packet.haslayer(TLSClientHello):
@@ -103,8 +107,15 @@ class NetworkAnalyzer:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Ferramenta de Auditoria de Rede Passiva")
     parser.add_argument("-i", "--interface", required=True, help="Interface de rede (ex: wlan0, eth0)")
-    
+    parser.add_argument(
+        "-l",
+        "--log",
+        default=os.environ.get("SNIFFER_LOG", "network_audit.log"),
+        help="Arquivo de log de saída (padrão: network_audit.log)",
+    )
+
     args = parser.parse_args()
-    
+    configurar_logging(args.log)
+
     analyzer = NetworkAnalyzer(interface=args.interface)
     analyzer.start()

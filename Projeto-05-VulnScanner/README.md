@@ -51,3 +51,4 @@ graph TD
     F -->|Check Token| H[Validação CSRF]
     G --> I[Gerador de Relatório HTML]
     H --> I
+```

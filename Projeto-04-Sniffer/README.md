@@ -23,3 +23,8 @@ O projeto utiliza Programação Orientada a Objetos (POO) e Type Hinting para ro
 1. Instale as dependências:
    ```bash
    pip install -r requirements.txt
+   ```
+2. Execute especificando a interface de rede:
+   ```bash
+   sudo .venv/bin/python sniffer.py -i eth0
+   ```

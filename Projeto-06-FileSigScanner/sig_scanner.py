@@ -13,30 +13,36 @@ class C:
     C = '\033[96m'
     E = '\033[0m'
 
+DEFAULT_SIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "signatures.json")
+
+
 class FileSignatureScanner:
-    def __init__(self, targets=None, sig_file="signatures.json"):
+    def __init__(self, targets=None, sig_file=None):
         # Garante que targets seja sempre uma lista, mesmo que vazio
         self.targets = targets if targets else []
-        self.signatures = self.load_signatures(sig_file)
+        self.signatures = self.load_signatures(sig_file or DEFAULT_SIG_FILE)
         self.scan_count = 0
         self.mismatch_count = 0
-        
+
         # Arquivos do próprio projeto para ignorar automaticamente
         self.ignore_list = ["sig_scanner.py", "signatures.json", "README.md", "requirements.txt", ".gitignore"]
 
     def load_signatures(self, path):
         try:
-            if not os.path.exists(path): return {}
-            with open(path, "r") as f:
+            if not os.path.exists(path):
+                return {}
+            with open(path, "r", encoding="utf-8") as f:
                 return json.load(f)
-        except: return {}
+        except (OSError, json.JSONDecodeError):
+            return {}
 
     def get_file_signature(self, filepath):
         try:
             with open(filepath, "rb") as f:
                 header = f.read(32)
                 return binascii.hexlify(header).decode().upper()
-        except: return None
+        except OSError:
+            return None
 
     def analyze_file(self, filepath):
         filename = os.path.basename(filepath)
@@ -57,8 +63,7 @@ class FileSignatureScanner:
                     longest_match = len(magic)
                     detected_type = filetype
 
-        try: ext = os.path.splitext(filename)[1].lower()
-        except: ext = ""
+        ext = os.path.splitext(filename)[1].lower()
         
         status_msg = f"{C.C}MATCH{C.E}"
         warning = ""

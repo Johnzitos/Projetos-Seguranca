@@ -38,3 +38,4 @@ graph TD
     E --> F{Ultrapassou Limite?}
     F -- Sim --> G[ALERTA VISUAL + LOG]
     F -- Não --> H[Aguardar próximo pacote]
+```

@@ -1,0 +1,47 @@
+# Ambientes virtuais Python
+venv/
+.venv/
+myenv/
+env/
+
+# Cache e artefatos Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Logs e capturas sensíveis
+*.log
+keylog*.txt
+*.pcap
+*.pcapng
+
+# Chaves criptográficas e artefatos cifrados
+*.pem
+*.key
+*.sig
+*.enc
+*.restored
+
+# Relatórios gerados
+scan_report_*.html
+
+# Segredos, dumps e bancos locais
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.dump
+
+# Arquivos temporários e de sistema
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db

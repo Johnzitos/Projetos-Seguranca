@@ -45,3 +45,4 @@ graph TD
     C -->|Comparação Corpus PT-BR| D[Cálculo de Score]
     D -->|Ordenação| E[Ranking de Probabilidade]
     E -->|Seleção do Melhor Score| F[Output: Texto Plano e Chave]
+```

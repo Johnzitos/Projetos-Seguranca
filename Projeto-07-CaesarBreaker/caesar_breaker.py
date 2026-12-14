@@ -29,12 +29,14 @@ def get_score(text):
     return score
 
 def decrypt(text, shift):
-    """Desloca os caracteres para trás baseados no shift (chave)."""
+    """Desloca os caracteres ASCII (A-Z / a-z) para trás baseados no shift (chave)."""
     result = []
     for char in text:
-        if char.isalpha():
-            start = ord('A') if char.isupper() else ord('a')
-            original_char = chr((ord(char) - start - shift) % 26 + start)
+        if 'A' <= char <= 'Z':
+            original_char = chr((ord(char) - ord('A') - shift) % 26 + ord('A'))
+            result.append(original_char)
+        elif 'a' <= char <= 'z':
+            original_char = chr((ord(char) - ord('a') - shift) % 26 + ord('a'))
             result.append(original_char)
         else:
             result.append(char)

@@ -192,8 +192,12 @@ class IntegrityGuardApp(ctk.CTk):
     def load_dest_pub_key(self):
         f = filedialog.askopenfilename(title="Chave Pública do Destinatário", filetypes=[("PEM", "*.pem")])
         if f:
-            with open(f, "rb") as k: self.recipient_pub_key = serialization.load_pem_public_key(k.read())
-            self.lbl_enc_status.configure(text="Chave Carregada", text_color="#2cc985")
+            try:
+                with open(f, "rb") as k:
+                    self.recipient_pub_key = serialization.load_pem_public_key(k.read())
+                self.lbl_enc_status.configure(text="Chave Carregada", text_color="#2cc985")
+            except (OSError, ValueError):
+                messagebox.showerror("Erro", "Chave pública inválida ou ilegível.")
 
     def encrypt_workflow(self, sign=False):
         if not self.recipient_pub_key:
@@ -240,7 +244,7 @@ class IntegrityGuardApp(ctk.CTk):
         enc_path = filedialog.askopenfilename(title="Selecione o arquivo .enc", filetypes=[("Encrypted", "*.enc")])
         if not enc_path: return
 
-        key_path = enc_path.replace(".enc", ".key")
+        key_path = enc_path.removesuffix(".enc") + ".key"
         if not os.path.exists(key_path):
             key_path = filedialog.askopenfilename(title="Selecione o arquivo chave (.key)")
             if not key_path: return
@@ -257,7 +261,7 @@ class IntegrityGuardApp(ctk.CTk):
             with open(enc_path, "rb") as f: encrypted_data = f.read()
             original_data = fernet.decrypt(encrypted_data)
 
-            save_path = enc_path.replace(".enc", "") 
+            save_path = enc_path.removesuffix(".enc")
             if os.path.exists(save_path): save_path += ".restored"
             
             with open(save_path, "wb") as f: f.write(original_data)

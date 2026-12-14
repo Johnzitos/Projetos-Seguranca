@@ -1,16 +1,20 @@
+import argparse
+import os
 import sys
 import time
 import logging
 from collections import defaultdict
 from scapy.all import sniff, IP, TCP, conf
 
-# Configuração de Logging (Arquivo continua registrando tudo)
-logging.basicConfig(
-    filename='dos_security_events.log',
-    level=logging.INFO,
-    format='%(asctime)s - %(message)s',
-    datefmt='%Y-%m-%d %H:%M:%S'
-)
+
+def configurar_logging(log_file="dos_security_events.log"):
+    logging.basicConfig(
+        filename=log_file,
+        level=logging.INFO,
+        format='%(asctime)s - %(message)s',
+        datefmt='%Y-%m-%d %H:%M:%S',
+        force=True,
+    )
 
 class Colors:
     HEADER = '\033[95m'
@@ -108,14 +112,44 @@ class DoSDetector:
             print(f"\n\n{Colors.FAIL}[!] Erro Crítico: {e}{Colors.ENDC}")
 
 if __name__ == "__main__":
-    # Tenta detectar a interface automaticamente, ou usa wlan0/eth0
-    target_interface = "wlan0" 
-    
-    # CONFIGURAÇÃO DE PRODUÇÃO (Valores mais realistas)
+    parser = argparse.ArgumentParser(description="Sentinela - Detector de Anomalias e DoS")
+    parser.add_argument(
+        "-i",
+        "--interface",
+        default=os.environ.get("SENTINELA_INTERFACE", "wlan0"),
+        help="Interface de rede para monitorar (padrão: wlan0 ou SENTINELA_INTERFACE)",
+    )
+    parser.add_argument(
+        "--threshold-pkt",
+        type=int,
+        default=int(os.environ.get("SENTINELA_THRESHOLD_PKT", "2000")),
+        help="Limite de pacotes por IP na janela de tempo (padrão: 2000)",
+    )
+    parser.add_argument(
+        "--threshold-syn",
+        type=int,
+        default=int(os.environ.get("SENTINELA_THRESHOLD_SYN", "200")),
+        help="Limite de pacotes SYN por IP na janela de tempo (padrão: 200)",
+    )
+    parser.add_argument(
+        "--window",
+        type=int,
+        default=int(os.environ.get("SENTINELA_WINDOW", "10")),
+        help="Janela de tempo em segundos (padrão: 10)",
+    )
+    parser.add_argument(
+        "-l",
+        "--log",
+        default=os.environ.get("SENTINELA_LOG", "dos_security_events.log"),
+        help="Arquivo de log de saída (padrão: dos_security_events.log)",
+    )
+    args = parser.parse_args()
+
+    configurar_logging(args.log)
     detector = DoSDetector(
-        interface=target_interface, 
-        threshold_pkt=2000,   # Aumentado para 2000 pacotes a cada 10s
-        threshold_syn=200,    # Aumentado para 200 SYNs (início de conexão)
-        time_window=10
+        interface=args.interface,
+        threshold_pkt=args.threshold_pkt,
+        threshold_syn=args.threshold_syn,
+        time_window=args.window,
     )
     detector.start()

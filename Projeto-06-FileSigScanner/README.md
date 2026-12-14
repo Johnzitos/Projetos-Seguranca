@@ -45,3 +45,4 @@ graph LR
     D --> E{Check Extensão}
     E -->|Compatível| F[Status: MATCH]
     E -->|Incompatível & Perigoso| G[Status: SPOOF / ALERT]
+```

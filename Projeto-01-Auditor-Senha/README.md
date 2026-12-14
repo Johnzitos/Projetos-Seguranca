@@ -33,4 +33,5 @@ git clone [https://github.com/Johnzitos/Projetos-Seguranca.git](https://github.c
 cd Projetos-Seguranca/Projeto-01-Auditor-Senha
 
 # 3. Executar o script
-python verificador.py
+python3 verificador.py
+```

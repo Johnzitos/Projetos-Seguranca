@@ -60,15 +60,16 @@ class Scanner:
                 <td style="color:green; font-style:italic;">{html.escape(f['fix'])}</td>
             </tr>"""
 
+        safe_target = html.escape(self.target)
         template = f"""
-        <html><head><title>Scan Report - {self.target}</title>
+        <html><head><title>Scan Report - {safe_target}</title>
         <style>body{{font-family:monospace;padding:20px;background:#1a1a1a;color:#ddd}}
         table{{width:100%;border-collapse:collapse;background:#252525;margin-top:20px}}
         th,td{{border:1px solid #444;padding:10px;text-align:left;vertical-align:top}}
         th{{background:#333;color:#0f0}} a{{color:#4da6ff}} 
         .summary{{border:1px solid #444;padding:15px;background:#202020}}</style></head>
         <body>
-        <div class="summary"><h2>TARGET: {self.target}</h2>
+        <div class="summary"><h2>TARGET: {safe_target}</h2>
         <h3>ISSUES FOUND: {len(self.findings)}</h3>
         <small>Generated: {datetime.now()}</small></div>
         <table><tr><th>VULNERABILITY</th><th>ENDPOINT</th><th>PAYLOAD / DETAILS</th><th>MITIGATION</th></tr>{rows}</table>
@@ -79,10 +80,11 @@ class Scanner:
 
     def request(self, url, method="GET", data=None):
         try:
-            if method == "POST": 
+            if method == "POST":
                 return self.session.post(url, data=data, headers=self.headers, timeout=5)
             return self.session.get(url, params=data, headers=self.headers, timeout=5)
-        except: return None
+        except requests.RequestException:
+            return None
 
     def crawl(self, url):
         resp = self.request(url)
@@ -97,9 +99,13 @@ class Scanner:
 
     def audit_headers(self):
         self.log("Checking security headers...", "info")
-        headers = self.request(self.target).headers
+        resp = self.request(self.target)
+        if not resp:
+            self.log(f"Não foi possível conectar ao alvo: {self.target}", "warn")
+            return
+        headers = resp.headers
         missing = [h for h in ["X-Frame-Options", "Content-Security-Policy"] if h not in headers]
-        if missing: 
+        if missing:
             self.add_finding("Missing Headers", self.target, ", ".join(missing))
             self.log(f"Missing headers: {', '.join(missing)}", "warn")
 
